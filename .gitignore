@@ -1,0 +1,43 @@
+# ==========================================
+# EXTRATOR DE FOTOS - SIGE PPDT
+# ==========================================
+
+# 1. Arquivos de Dados (Entrada/Saída)
+# Ignora os PDFs contendo os diários e as fotos geradas
+arquivos/
+fotos/
+*.pdf
+*.jpg
+*.png
+*.jpeg
+*.zip
+
+# 2. Ambiente Virtual (uv)
+# O uv utiliza o padrão .venv, mas deixamos outros comuns por segurança
+.venv/
+venv/
+env/
+
+# 3. Build do PyInstaller
+# Ignora as pastas e artefatos criados na compilação do executável
+build/
+dist/
+*.spec
+
+# 4. Python
+# Arquivos de cache compilados
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# 5. Sistema Operacional
+# Arquivos ocultos de visualização de pastas do Windows, Mac e Linux
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 6. IDEs e Editores
+.vscode/
+.idea/
