@@ -1,11 +1,16 @@
-name: Build Windows Executable
+name: Build Executables (Win, Mac, Linux)
 
 on:
-  workflow_dispatch: # Permite disparar o build manualmente na interface do GitHub
+  workflow_dispatch: # Permite disparar o build manualmente na interface
 
 jobs:
   build:
-    runs-on: windows-latest
+    name: Build on ${{ matrix.os }}
+    # A matriz define os 3 sistemas operacionais
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
 
     steps:
     - name: Checkout do código
@@ -16,20 +21,40 @@ jobs:
       with:
         python-version: '3.11'
 
-    - name: Instalar dependências
+    - name: Instalar dependências do sistema (Apenas Linux)
+      # O Tkinter nativo exige bibliotecas do SO no Linux
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y python3-tk
+
+    - name: Instalar dependências Python
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
         pip install pyinstaller
 
     - name: Compilar com PyInstaller
-      # O parâmetro --onefile gera um único .exe. 
-      # Mantemos o console ativo para o usuário ver os prints de progresso.
-      run: |
-        pyinstaller --onefile --name ExtratorGabarize extrator.py
+      # Gera o executável único. No Windows será .exe, nos outros sem extensão.
+      run: pyinstaller --onefile --name ExtratorGabarize extrator.py
 
-    - name: Upload do Artefato (Executável)
+    - name: Upload do Artefato (Windows)
+      if: runner.os == 'Windows'
       uses: actions/upload-artifact@v4
       with:
         name: ExtratorGabarize-Windows
         path: dist/ExtratorGabarize.exe
+
+    - name: Upload do Artefato (macOS)
+      if: runner.os == 'macOS'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ExtratorGabarize-macOS
+        path: dist/ExtratorGabarize
+
+    - name: Upload do Artefato (Linux)
+      if: runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ExtratorGabarize-Linux
+        path: dist/ExtratorGabarize
